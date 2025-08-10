@@ -19,7 +19,7 @@ use tokio::sync::{mpsc, watch, Mutex};
 use tokio::time::Duration;
 use uuid::Uuid;
 
-pub const STUDIO_PLUGIN_PORT: u16 = 44755;
+pub const STUDIO_PLUGIN_PORT: u16 = 44756;
 const LONG_POLL_DURATION: Duration = Duration::from_secs(15);
 
 #[derive(Deserialize, Serialize, Clone, Debug)]
@@ -83,7 +83,7 @@ impl ServerHandler for RBXStudioServer {
             capabilities: ServerCapabilities::builder().enable_tools().build(),
             server_info: Implementation::from_build_env(),
             instructions: Some(
-                "User run_command to query data from Roblox Studio place or to change it"
+                "User run_command to query data from Upside Engine or to change it"
                     .to_string(),
             ),
         }
@@ -91,20 +91,35 @@ impl ServerHandler for RBXStudioServer {
 }
 
 #[derive(Debug, Deserialize, Serialize, schemars::JsonSchema, Clone)]
-struct RunCode {
-    #[schemars(description = "Code to run")]
-    command: String,
-}
+struct GetTilemaps {}
 #[derive(Debug, Deserialize, Serialize, schemars::JsonSchema, Clone)]
-struct InsertModel {
-    #[schemars(description = "Query to search for the model")]
-    query: String,
+struct Tile {
+    #[schemars(description = "Name of the tile")]
+    tile_name: String,
+    #[schemars(description = "X position")]
+    x: f32,
+    #[schemars(description = "Y position")]
+    y: f32,
+}
+
+#[derive(Debug, Deserialize, Serialize, schemars::JsonSchema, Clone)]
+struct Tilemap {
+    #[schemars(description = "Name of the tilemap")]
+    tilemap_name: String,
+    #[schemars(description = "The tiles to place in the scene")]
+    tiles: Vec<Tile>
+}
+
+#[derive(Debug, Deserialize, Serialize, schemars::JsonSchema, Clone)]
+struct PlaceTiles {
+    #[schemars(description = "Tiles to use")]
+    tilemaps: Vec<Tilemap>
 }
 
 #[derive(Debug, Deserialize, Serialize, schemars::JsonSchema, Clone)]
 enum ToolArgumentValues {
-    RunCode(RunCode),
-    InsertModel(InsertModel),
+    GetTilemaps(GetTilemaps),
+    PlaceTiles(PlaceTiles),
 }
 #[tool_router]
 impl RBXStudioServer {
@@ -116,24 +131,24 @@ impl RBXStudioServer {
     }
 
     #[tool(
-        description = "Runs a command in Roblox Studio and returns the printed output. Can be used to both make changes and retrieve information"
+        description = "Returns the list of the available tilemaps and its tiles"
     )]
-    async fn run_code(
+    async fn get_tilemaps(
         &self,
-        Parameters(args): Parameters<RunCode>,
+        _args: Parameters<GetTilemaps>,
     ) -> Result<CallToolResult, ErrorData> {
-        self.generic_tool_run(ToolArgumentValues::RunCode(args))
+        self.generic_tool_run(ToolArgumentValues::GetTilemaps(GetTilemaps {}))
             .await
     }
 
     #[tool(
-        description = "Inserts a model from the Roblox marketplace into the workspace. Returns the inserted model name."
+        description = "Places tiles in the scene using screen coordinates. Use get_tilemaps to list available tile names, Each object is positioned using its center point as a reference, so you will have to follow this formula when positionating them: position - size/2"
     )]
-    async fn insert_model(
+    async fn place_tiles(
         &self,
-        Parameters(args): Parameters<InsertModel>,
+        Parameters(args): Parameters<PlaceTiles>,
     ) -> Result<CallToolResult, ErrorData> {
-        self.generic_tool_run(ToolArgumentValues::InsertModel(args))
+        self.generic_tool_run(ToolArgumentValues::PlaceTiles(args))
             .await
     }
 

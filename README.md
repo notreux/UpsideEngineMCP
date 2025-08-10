@@ -1,4 +1,9 @@
-# Roblox Studio MCP Server
+# License
+This project is a fork of [studio-rust-mcp-server](https://github.com/Roblox/studio-rust-mcp-server), licensed under the MIT License.  
+It includes modifications by Reux for compatibility with Upside Engine.  
+This project is not affiliated with, sponsored by, or endorsed by Roblox Corporation.
+
+# Upside Engine MCP Server
 
 This repository contains a reference implementation of the Model Context Protocol (MCP) that enables
 communication between Roblox Studio via a plugin and [Claude Desktop](https://claude.ai/download) or [Cursor](https://www.cursor.com/).
@@ -21,20 +26,23 @@ The setup process also contains a short plugin installation and Claude Desktop c
 
 ## Setup
 
-### Install with release binaries
+### Windows Install
 
 This MCP Server supports pretty much any MCP Client but will automatically set up only [Claude Desktop](https://claude.ai/download) and [Cursor](https://www.cursor.com/) if found.
 
 To set up automatically:
 
-1. Ensure you have [Roblox Studio](https://create.roblox.com/docs/en-us/studio/setup),
-   and [Claude Desktop](https://claude.ai/download)/[Cursor](https://www.cursor.com/) installed and started at least once.
+1. Ensure you have [Roblox Studio](https://create.roblox.com/docs/en-us/studio/setup), [Upside Engine Plugin](https://create.roblox.com/store/asset/11645918543/Upside-Engine-GUI) and [Claude Desktop](https://claude.ai/download)/[Cursor](https://www.cursor.com/) installed and started at least once.
 1. Exit MCP Clients and Roblox Studio if they are running.
 1. Download and run the installer:
-   1. Go to the [releases](https://github.com/Roblox/studio-rust-mcp-server/releases) page and
+   1. Go to the [releases](https://github.com/notreux/UpsideEngineMCP/releases) page and
       download the latest release for your platform.
-   1. Unzip the downloaded file if necessary and run the installer.
+   1. Run the installer.
    1. Restart Claude/Cursor and Roblox Studio if they are running.
+
+
+### MacOS Install
+To install Upside Engine MCP for MacOS you will have to build from source this repository (scroll to see how to build from source)
 
 ### Setting up manually
 
@@ -43,23 +51,21 @@ To set up manually add following to your MCP Client config:
 ```json
 {
   "mcpServers": {
-    "Roblox Studio": {
+    "Upside Engine": {
       "args": [
         "--stdio"
       ],
-      "command": "Path-to-downloaded\\rbx-studio-mcp.exe"
+      "command": "Path-to-downloaded\\upside-engine-mcp.exe"
     }
   }
 }
 ```
 
-On macOS the path would be something like `"/Applications/RobloxStudioMCP.app/Contents/MacOS/rbx-studio-mcp"` if you move the app to the Applications directory.
-
 ### Build from source
 
 To build and install the MCP reference implementation from this repository's source code:
 
-1. Ensure you have [Roblox Studio](https://create.roblox.com/docs/en-us/studio/setup) and
+1. Ensure you have [Roblox Studio](https://create.roblox.com/docs/en-us/studio/setup), [Upside Engine Plugin](https://create.roblox.com/store/asset/11645918543/Upside-Engine-GUI) and
    [Claude Desktop](https://claude.ai/download) installed and started at least once.
 1. Exit Claude and Roblox Studio if they are running.
 1. [Install](https://www.rust-lang.org/tools/install) Rust.
@@ -83,12 +89,11 @@ To make sure everything is set up correctly, follow these steps:
 1. In Roblox Studio, click on the **Plugins** tab and verify that the MCP plugin appears. Clicking on
    the icon toggles the MCP communication with Claude Desktop on and off, which you can verify in
    the Roblox Studio console output.
-1. In the console, verify that `The MCP Studio plugin is ready for prompts.` appears in the output.
-   Clicking on the plugin's icon toggles MCP communication with Claude Desktop on and off,
-   which you can also verify in the console output.
+1. In the plugin click on the MCP button and verify that it's enabled.
+   Clicking the button inside the MCP window toggles the MCP communication with Claude Desktop on and off, which you can also verify in the console output.
 1. Verify that Claude Desktop is correctly configured by clicking on the hammer icon for MCP tools
    beneath the text field where you enter prompts. This should open a window with the list of
-   available Roblox Studio tools (`insert_model` and `run_code`).
+   available Roblox Studio tools (`get_tilemap` and `place_tiles`).
 
 **Note**: You can fix common issues with setup by restarting Studio and Claude Desktop. Claude
 sometimes is hidden in the system tray, so ensure you've exited it completely.

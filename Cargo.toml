@@ -1,5 +1,5 @@
 [package]
-name = "rbx-studio-mcp"
+name = "upside-engine-mcp"
 version = "0.1.0"
 edition = "2021"
 publish = false
@@ -28,6 +28,6 @@ core-foundation = "0.10.0"
 rojo = "7.4.4"
 
 [package.metadata.bundle]
-name = "RobloxStudioMCP"
-description = "Model Context Protocol server for Roblox Studio"
-identifier = "com.rbx-mcp.server"
+name = "UpsideEngineMCP"
+description = "Model Context Protocol server for Upside Engine based on Roblox Studio MCP server"
+identifier = "com.upsideengine-mcp.server"

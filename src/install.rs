@@ -1,6 +1,6 @@
-use color_eyre::eyre::{eyre, Result, WrapErr};
+use color_eyre::eyre::{eyre, Result};
 use color_eyre::Help;
-use roblox_install::RobloxStudio;
+
 use serde_json::{json, Value};
 use std::fs::File;
 use std::io::BufReader;
@@ -8,17 +8,17 @@ use std::io::Write;
 use std::path::Path;
 use std::path::PathBuf;
 use std::vec;
-use std::{env, fs, io};
+use std::{env, io};
 
 fn get_message(successes: String) -> String {
-    format!("Roblox Studio MCP is ready to go.
-Please restart Studio and MCP clients to apply the changes.
+    format!("Upside Engine MCP is ready to go.
+Please restart Roblox Studio and MCP clients to apply the changes.
 
 MCP Clients set up:
 {successes}
 
-Note: connecting a third-party LLM to Roblox Studio via an MCP server will share your data with that external service provider. Please review their privacy practices carefully before proceeding.
-To uninstall, delete the MCPStudioPlugin.rbxm from your Plugins directory.")
+Note: connecting a third-party LLM to Upside Engine via an MCP server will share your data with that external service provider. Please review their privacy practices carefully before proceeding.
+To uninstall, uninstall the Upside Engine Plugin from your roblox studio plugins")
 }
 
 // returns OS dependant claude_desktop_config.json path
@@ -88,7 +88,7 @@ pub fn install_to_config<'a>(
         config.insert("mcpServers".to_string(), json!({}));
     }
 
-    config["mcpServers"]["Roblox Studio"] = json!({
+    config["mcpServers"]["Upside Engine"] = json!({
       "command": &exe_path,
       "args": [
         "--stdio"
@@ -105,29 +105,6 @@ pub fn install_to_config<'a>(
 }
 
 async fn install_internal() -> Result<String> {
-    let plugin_bytes = include_bytes!(concat!(env!("OUT_DIR"), "/MCPStudioPlugin.rbxm"));
-    let studio = RobloxStudio::locate()?;
-    let plugins = studio.plugins_path();
-    if let Err(err) = fs::create_dir(plugins) {
-        if err.kind() != io::ErrorKind::AlreadyExists {
-            return Err(err.into());
-        }
-    }
-    let output_plugin = Path::new(&plugins).join("MCPStudioPlugin.rbxm");
-    {
-        let mut file = File::create(&output_plugin).wrap_err_with(|| {
-            format!(
-                "Could write Roblox Plugin file at {}",
-                output_plugin.display()
-            )
-        })?;
-        file.write_all(plugin_bytes)?;
-    }
-    println!(
-        "Installed Roblox Studio plugin to {}",
-        output_plugin.display()
-    );
-
     let this_exe = get_exe_path()?;
 
     let mut errors = vec![];
@@ -159,7 +136,7 @@ async fn install_internal() -> Result<String> {
 pub async fn install() -> Result<()> {
     use std::process::Command;
     if let Err(e) = install_internal().await {
-        tracing::error!("Failed initialize Roblox MCP: {:#}", e);
+        tracing::error!("Failed initialize Upside Engine MCP: {:#}", e);
     }
     let _ = Command::new("cmd.exe").arg("/c").arg("pause").status();
     Ok(())
@@ -176,7 +153,7 @@ pub async fn install() -> Result<()> {
             .set_level(MessageLevel::Info)
             .set_text(msg),
     };
-    let _ = alert_builder.set_title("Roblox Studio MCP").alert().show();
+    let _ = alert_builder.set_title("Upside Engine MCP").alert().show();
     Ok(())
 }
 
