@@ -16,13 +16,39 @@ objects.
 When LLM requests to run a tool, the plugin will get a request through the long polling and post a
 response. It will cause responses to be sent to the Claude app.
 
+The plugin talks to the server at `localhost:44790`. This is not the port of the Roblox Studio MCP
+server this project comes from, so both can be in use at the same time.
+
 **Please note** that this MCP server will be accessed by third-party tools, allowing them to modify
 and read the contents of your opened place. Third-party data handling and privacy practices are
 subject to their respective terms and conditions.
 
 ![Scheme](MCP-Server.png)
 
-The setup process also contains a short plugin installation and Claude Desktop configuration script.
+The setup process is a short configuration script for Claude Desktop and Cursor. The plugin is not
+installed by it: it is the [Upside Engine Plugin](https://create.roblox.com/store/asset/11645918543/Upside-Engine-GUI)
+you already have, updated from **Manage Plugins**.
+
+## Tools
+
+| Tool | What it does |
+| --- | --- |
+| `get_scenes` | Lists the scenes of the place, tells which one is open and whether they can be changed now. |
+| `open_scene` | Opens a scene, saving and closing the one that was open. |
+| `create_scene` | Creates an empty scene and opens it. |
+| `get_scene` | Tells what the open scene has: its objects and a summary of its tiles. |
+| `get_tilemaps` | Lists the tilemaps of the plugin, the size of their cells and the names of their tiles. |
+| `get_tiles` | Tells where the tiles of the open scene are, as cells and rectangles of the grid. |
+| `place_tiles` | Places tiles on the grid of their tilemap, one by one or filling rectangles. |
+| `remove_tiles` | Removes the tiles of cells or rectangles. |
+| `get_objects` | Tells everything about some objects: properties, tags and their Roblox instance. |
+| `create_objects` | Creates objects (sprites, characters, lights, environments...) with their properties. |
+| `update_objects` | Changes the name, position, size, properties, tags or environment of objects. |
+| `remove_objects` | Removes objects. |
+
+Tiles are placed by column and row, not by pixels: `get_tilemaps` gives the size of a cell. A request
+that cannot be done whole is not done at all, and the answer says why. Each tool that changes the
+scene is one step of the undo history of Roblox Studio.
 
 ## Setup
 
@@ -38,7 +64,9 @@ To set up automatically:
    1. Go to the [releases](https://github.com/notreux/UpsideEngineMCP/releases) page and
       download the latest release for your platform.
    1. Run the installer.
-   1. Restart Claude/Cursor and Roblox Studio if they are running.
+   1. Restart Claude/Cursor if they are running.
+1. In Roblox Studio, open the **MCP** window of the Upside Engine plugin and press **Enable**. It
+   stays off until you turn it on, and it is remembered from then on.
 
 
 ### MacOS Install
@@ -76,31 +104,33 @@ To build and install the MCP reference implementation from this repository's sou
    ```
    This command carries out the following actions:
       - Builds the Rust MCP server app.
-      - Sets up Claude to communicate with the MCP server.
-      - Builds and installs the Studio plugin to communicate with the MCP server.
+      - Sets up Claude and Cursor to communicate with the MCP server.
 
-After the command completes, the Studio MCP Server is installed and ready for your prompts from
-Claude Desktop.
+After the command completes, the MCP server is ready for your prompts from Claude Desktop, once the
+connection is enabled in the **MCP** window of the plugin.
 
 ## Verify setup
 
 To make sure everything is set up correctly, follow these steps:
 
-1. In Roblox Studio, click on the **Plugins** tab and verify that the MCP plugin appears. Clicking on
-   the icon toggles the MCP communication with Claude Desktop on and off, which you can verify in
-   the Roblox Studio console output.
-1. In the plugin click on the MCP button and verify that it's enabled.
-   Clicking the button inside the MCP window toggles the MCP communication with Claude Desktop on and off, which you can also verify in the console output.
+1. In Roblox Studio, click on the **Plugins** tab and open the **MCP** window of the Upside Engine
+   plugin. Its button turns the communication with the MCP server on and off.
+1. With an MCP client open and the connection enabled, the window says **Connected to the MCP
+   server**. While it says that it is waiting for the server, either no MCP client is running, the
+   server is older than 1.1.0, or Studio is asking for permission to let the plugin reach localhost.
 1. Verify that Claude Desktop is correctly configured by clicking on the hammer icon for MCP tools
    beneath the text field where you enter prompts. This should open a window with the list of
-   available Roblox Studio tools (`get_tilemap` and `place_tiles`).
+   available Upside Engine tools (`get_scenes`, `place_tiles`...).
 
 **Note**: You can fix common issues with setup by restarting Studio and Claude Desktop. Claude
 sometimes is hidden in the system tray, so ensure you've exited it completely.
 
 ## Send requests
 
-1. Open a place in Studio.
+1. Open a place in Studio, and a scene in the plugin (or ask for one to be created).
 1. Type a prompt in Claude Desktop and accept any permissions to communicate with Studio.
-1. Verify that the intended action is performed in Studio by checking the console, inspecting the
-   data model in Explorer, or visually confirming the desired changes occurred in your place.
+1. Verify that the intended action is performed in Studio: the scene shows it, and the **MCP** window
+   tells the last request and whether it was done or refused.
+
+A request that Studio does not take in a few seconds fails and is not left waiting: nothing is done
+later, when Studio connects.

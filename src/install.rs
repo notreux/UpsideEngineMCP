@@ -12,13 +12,15 @@ use std::{env, io};
 
 fn get_message(successes: String) -> String {
     format!("Upside Engine MCP is ready to go.
-Please restart Roblox Studio and MCP clients to apply the changes.
+Please restart your MCP clients to apply the changes.
 
 MCP Clients set up:
 {successes}
 
+In Roblox Studio, open the MCP window of the Upside Engine plugin and press Enable: it stays off until you turn it on.
+
 Note: connecting a third-party LLM to Upside Engine via an MCP server will share your data with that external service provider. Please review their privacy practices carefully before proceeding.
-To uninstall, uninstall the Upside Engine Plugin from your roblox studio plugins")
+To uninstall, remove the \"Upside Engine\" entry from the config files above and delete this program")
 }
 
 // returns OS dependant claude_desktop_config.json path
@@ -99,7 +101,7 @@ pub fn install_to_config<'a>(
     file.write_all(serde_json::to_string_pretty(&config)?.as_bytes())
         .map_err(|e| eyre!("Could not write to {name} config file at {config_path:?}: {e:#?}"))?;
 
-    println!("Installed MCP Studio plugin to {name} config {config_path:?}");
+    println!("Added Upside Engine MCP to the {name} config {config_path:?}");
 
     Ok(name)
 }
