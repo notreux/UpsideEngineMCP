@@ -1,0 +1,61 @@
+name: Release
+
+# Builds the Windows executable of a version and leaves it in a draft release, to be read over and
+# published by hand. It runs when a tag such as v1.1.0 is pushed. Run by hand, it only builds.
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  # The Rust the releases are built with. A fixed one: the same tag always gives the same build, and
+  # a release is never made with a toolchain that came out the day before
+  RUST_VERSION: "1.100.1"
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal --no-self-update
+          rustup default "$RUST_VERSION"
+
+      - name: Build
+        run: cargo build --release --locked
+
+      - name: Check that the tag is the version of the package
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          built="$(./target/release/upside-engine-mcp.exe --version)"
+          expected="upside-engine-mcp ${GITHUB_REF_NAME#v}"
+          if [ "$built" != "$expected" ]; then
+            echo "::error::The tag says \"$expected\" and the executable says \"$built\". Change the version in Cargo.toml"
+            exit 1
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: upside-engine-mcp-windows
+          path: target/release/upside-engine-mcp.exe
+          if-no-files-found: error
+
+      - name: Leave it in a draft release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" target/release/upside-engine-mcp.exe --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" target/release/upside-engine-mcp.exe --draft --verify-tag --title "$GITHUB_REF_NAME" --generate-notes
+          fi
